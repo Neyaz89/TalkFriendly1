@@ -182,29 +182,56 @@ export async function getCurrentAdmin(): Promise<AdminUser | null> {
  * Get current admin user (server-side)
  */
 export async function getCurrentAdminServer(): Promise<AdminUser | null> {
+  const { cookies } = await import('next/headers');
+  const cookieStore = await cookies();
+  const sessionToken = cookieStore.get('admin_session')?.value;
+
+  if (!sessionToken) return null;
+
   const supabase = createClient();
 
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) return null;
-
-    const { data: adminUser, error } = await supabase
-      .from('admin_users')
-      .select(`
-        *,
-        role:admin_roles(
-          *,
-          permissions:admin_permissions(*)
-        )
-      `)
-      .eq('user_id', user.id)
+    // Validate session token
+    const { data: session, error: sessionError } = await supabase
+      .from('admin_sessions')
+      .select('*')
+      .eq('session_token', sessionToken)
       .eq('is_active', true)
       .single();
 
-    if (error || !adminUser) return null;
+    if (sessionError || !session) return null;
 
-    return adminUser as AdminUser;
+    // Check if session expired
+    if (new Date(session.expires_at) < new Date()) {
+      return null;
+    }
+
+    // Get admin profile
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', session.user_id)
+      .eq('account_type', 'admin')
+      .single();
+
+    if (profileError || !profile) return null;
+
+    // Get admin permissions
+    const { data: permissions } = await supabase
+      .from('admin_permissions')
+      .select('permission')
+      .eq('user_id', profile.id)
+      .eq('is_active', true);
+
+    return {
+      id: profile.id,
+      username: profile.username,
+      full_name: profile.full_name,
+      email: profile.email,
+      avatar_url: profile.avatar_url,
+      account_type: profile.account_type,
+      permissions: (permissions || []).map(p => p.permission),
+    } as any;
   } catch (error) {
     console.error('Error getting current admin:', error);
     return null;

@@ -126,7 +126,8 @@ export async function POST(request: NextRequest) {
 
     console.log(`Admin login successful: ${username} from ${ipAddress}`);
 
-    return NextResponse.json({
+    // Set session cookie for server-side authentication
+    const response = NextResponse.json({
       success: true,
       user: {
         id: profile.id,
@@ -142,6 +143,17 @@ export async function POST(request: NextRequest) {
         expires_at: expiresAt.toISOString(),
       },
     });
+
+    // Set HTTP-only cookie with session token
+    response.cookies.set('admin_session', sessionToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      expires: expiresAt,
+      path: '/admin',
+    });
+
+    return response;
 
   } catch (error) {
     console.error('Admin login error:', error);

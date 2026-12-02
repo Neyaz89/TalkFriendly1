@@ -40,7 +40,18 @@ function parseAdminCredentials(): AdminCredential[] {
     const credPairs = credsEnv.split(';').filter(Boolean);
 
     for (const credPair of credPairs) {
-      const [username, passwordHash, userId] = credPair.split(':');
+      const parts = credPair.split(':');
+      
+      // Expected format: username:salt:hash:userId (4 parts)
+      // passwordHash should be salt:hash (rejoined)
+      if (parts.length < 4) {
+        console.error('Invalid credential format in ADMIN_CREDENTIALS - expected 4 parts');
+        continue;
+      }
+
+      const username = parts[0];
+      const passwordHash = `${parts[1]}:${parts[2]}`; // Rejoin salt:hash
+      const userId = parts[3];
       
       if (!username || !passwordHash || !userId) {
         console.error('Invalid credential format in ADMIN_CREDENTIALS');

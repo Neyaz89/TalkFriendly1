@@ -63,14 +63,9 @@ export function RecommendedListenerCard({ listener }: RecommendedListenerCardPro
         </div>
 
         <div className="flex gap-2 mt-4">
-          <Button asChild size="sm" className="flex-1 gap-1.5">
-            <Link href={ROUTES.LISTENER_BOOK(listener.id)}>
-              Book session
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm" className="gap-1">
+          <Button asChild variant="outline" size="sm" className="gap-1 flex-1">
             <Link href={ROUTES.LISTENER(listener.id)}>
-              View <ArrowRight className="h-3 w-3" />
+              View Profile <ArrowRight className="h-3 w-3" />
             </Link>
           </Button>
         </div>

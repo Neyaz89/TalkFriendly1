@@ -204,11 +204,6 @@ function ListenerCard({ listener }: { listener: Listener }) {
         </div>
 
         <div className="flex gap-2">
-          <Button asChild size="sm" className="flex-1">
-            <Link href={ROUTES.LISTENER_BOOK(listener.id)}>
-              Book {formatPrice(listener.pricing.perSession)}
-            </Link>
-          </Button>
           {renderConnectionButton()}
         </div>
 

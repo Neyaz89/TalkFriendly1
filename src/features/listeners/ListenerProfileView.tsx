@@ -105,13 +105,8 @@ export function ListenerProfileView({ listenerId }: { listenerId: string }) {
               </div>
 
               <div className="flex flex-wrap gap-2 mt-4">
-                <Button asChild className="gap-2">
-                  <Link href={ROUTES.LISTENER_BOOK(listenerId)}>
-                    <Calendar className="h-4 w-4" />Book a Session
-                  </Link>
-                </Button>
                 <Button variant="outline" className="gap-2">
-                  <MessageSquare className="h-4 w-4" />Message
+                  <MessageSquare className="h-4 w-4" />Send Connection Request
                 </Button>
               </div>
 
@@ -208,11 +203,6 @@ export function ListenerProfileView({ listenerId }: { listenerId: string }) {
               </div>
             ))}
           </div>
-          <Button asChild className="w-full mt-4" size="lg">
-            <Link href={ROUTES.LISTENER_BOOK(listenerId)}>
-              Book a Session
-            </Link>
-          </Button>
         </CardContent>
       </Card>
 

@@ -8,7 +8,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Search, X, User, Users, Stethoscope, Loader2, MessageCircle, FileText, Heart, Activity, Radio, Calendar, Sparkles, UserPlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar } from '@/components/ui/avatar';
 
 interface SearchResult {
   id: string;
@@ -219,17 +219,12 @@ export default function GlobalSearchDialog({ isOpen, onClose }: GlobalSearchDial
                   >
                     {/* Avatar or Icon */}
                     {shouldShowAvatar(result.type) ? (
-                      <Avatar className="h-10 w-10 shrink-0">
-                        <AvatarImage src={result.avatar} alt={result.title} />
-                        <AvatarFallback>
-                          {result.title
-                            .split(' ')
-                            .map((n) => n[0])
-                            .join('')
-                            .toUpperCase()
-                            .slice(0, 2)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <Avatar 
+                        src={result.avatar} 
+                        name={result.title}
+                        size="md"
+                        className="shrink-0"
+                      />
                     ) : (
                       <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${getResultColor(result.type)}`}>
                         {getResultIcon(result.type)}

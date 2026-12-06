@@ -5,16 +5,31 @@
  * Updated to use Supabase user_metadata for avatar and name.
  */
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar } from "@/components/ui/avatar";
 import { NotificationBell } from "@/components/common/NotificationBell";
 import { ROUTES } from "@/constants";
+import GlobalSearchDialog from "@/components/search/GlobalSearchDialog";
 
 export function TopBar() {
   const { user } = useAuth();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Keyboard shortcut handler (Ctrl+K for Windows, Cmd+K for Mac)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <header className="md:hidden flex items-center justify-between h-14 px-4 bg-white border-b border-border z-20 sticky top-0">
@@ -32,6 +47,7 @@ export function TopBar() {
       {/* Right actions */}
       <div className="flex items-center gap-1">
         <button
+          onClick={() => setIsSearchOpen(true)}
           className="p-2 rounded-xl text-muted hover:text-text hover:bg-secondary transition-colors"
           aria-label="Search"
         >
@@ -46,6 +62,9 @@ export function TopBar() {
           />
         </Link>
       </div>
+
+      {/* Global Search Dialog */}
+      <GlobalSearchDialog isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </header>
   );
 }

@@ -5,7 +5,7 @@
  * Breadcrumb, notifications, and quick profile access.
  */
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, ChevronRight } from "lucide-react";
@@ -14,6 +14,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { NotificationBell } from "@/components/common/NotificationBell";
 import { ROUTES } from "@/constants";
 import { capitalize } from "@/lib/utils";
+import GlobalSearchDialog from "@/components/search/GlobalSearchDialog";
 
 /** Derives a human-readable page title from the pathname */
 function getPageTitle(pathname: string): string {
@@ -42,6 +43,20 @@ export function DesktopTopBar() {
   const { user } = useAuth();
   const pathname = usePathname();
   const pageTitle = getPageTitle(pathname);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Keyboard shortcut handler (Ctrl+K for Windows, Cmd+K for Mac)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <header className="hidden md:flex items-center justify-between h-14 px-6 bg-white border-b border-border sticky top-0 z-20">
@@ -56,6 +71,7 @@ export function DesktopTopBar() {
       <div className="flex items-center gap-2">
         {/* Search */}
         <button
+          onClick={() => setIsSearchOpen(true)}
           className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-50 border border-border text-sm text-muted hover:border-primary/40 hover:bg-primary-50 transition-colors"
           aria-label="Search"
         >
@@ -79,6 +95,9 @@ export function DesktopTopBar() {
           />
         </Link>
       </div>
+
+      {/* Global Search Dialog */}
+      <GlobalSearchDialog isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
     </header>
   );
 }

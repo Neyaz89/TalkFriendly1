@@ -10,9 +10,11 @@ import { Search, Loader2, Filter } from 'lucide-react';
 import ProfileCard from '@/components/connections/ProfileCard';
 import type { UserProfileCard } from '@/types';
 import { useRouter } from 'next/navigation';
+import { useAlertDialog } from '@/components/ui/alert-dialog-custom';
 
 export default function SearchUsersPage() {
   const router = useRouter();
+  const { showAlert } = useAlertDialog();
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('');
   const [users, setUsers] = useState<UserProfileCard[]>([]);
@@ -36,13 +38,17 @@ export default function SearchUsersPage() {
       const response = await fetch(`/api/connections/search?${params.toString()}`);
 
       if (!response.ok) {
-        throw new Error('Search failed');
+        throw new Error('Failed to search for users');
       }
 
       const data = await response.json();
       setUsers(data.users);
     } catch (err: any) {
-      alert(err.message);
+      showAlert({
+        type: 'error',
+        title: 'Search Failed',
+        message: err.message || 'Unable to search for users. Please try again.',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -91,13 +97,32 @@ export default function SearchUsersPage() {
       }
 
       if (response && !response.ok) {
-        throw new Error(`Failed to ${action} connection`);
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Failed to ${action} connection request`);
       }
+
+      // Show success message
+      const actionMessages = {
+        send: 'Connection request sent successfully',
+        accept: 'Connection request accepted',
+        reject: 'Connection request declined',
+        remove: 'Connection removed successfully'
+      };
+      
+      showAlert({
+        type: 'success',
+        title: 'Success',
+        message: actionMessages[action],
+      });
 
       // Refresh search results
       handleSearch();
     } catch (err: any) {
-      alert(err.message);
+      showAlert({
+        type: 'error',
+        title: 'Action Failed',
+        message: err.message || 'Unable to complete the action. Please try again.',
+      });
     }
   };
 

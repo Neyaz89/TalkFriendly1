@@ -9,8 +9,10 @@ import { useState, useEffect } from 'react';
 import { UserPlus, Loader2, Check, X } from 'lucide-react';
 import Image from 'next/image';
 import type { ConnectionRequestResponse } from '@/types/connections.types';
+import { useAlertDialog } from '@/components/ui/alert-dialog-custom';
 
 export default function ConnectionRequests() {
+  const { showAlert } = useAlertDialog();
   const [requests, setRequests] = useState<ConnectionRequestResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,13 +57,26 @@ export default function ConnectionRequests() {
       });
 
       if (!response.ok) {
-        throw new Error(`Failed to ${status === 'accepted' ? 'accept' : 'reject'} request`);
+        throw new Error(`Failed to ${status === 'accepted' ? 'accept' : 'decline'} connection request`);
       }
+
+      // Show success message
+      showAlert({
+        type: 'success',
+        title: status === 'accepted' ? 'Request Accepted' : 'Request Declined',
+        message: status === 'accepted' 
+          ? 'You are now connected with this user.' 
+          : 'Connection request has been declined.',
+      });
 
       // Remove from list
       setRequests((prev) => prev.filter((req) => req.id !== requestId));
     } catch (err: any) {
-      alert(err.message);
+      showAlert({
+        type: 'error',
+        title: 'Action Failed',
+        message: err.message || 'Unable to process the request. Please try again.',
+      });
     } finally {
       setProcessingIds((prev) => {
         const newSet = new Set(prev);

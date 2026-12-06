@@ -10,9 +10,11 @@ import { Users, Loader2 } from 'lucide-react';
 import ProfileCard from './ProfileCard';
 import type { UserConnectionWithProfile } from '@/types';
 import { useRouter } from 'next/navigation';
+import { useAlertDialog } from '@/components/ui/alert-dialog-custom';
 
 export default function ConnectionsList() {
   const router = useRouter();
+  const { showAlert, showConfirm } = useAlertDialog();
   const [connections, setConnections] = useState<UserConnectionWithProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,15 @@ export default function ConnectionsList() {
   };
 
   const handleRemoveConnection = async (connectionId: string) => {
-    if (!confirm('Are you sure you want to remove this connection?')) {
+    const confirmed = await showConfirm({
+      title: 'Remove Connection',
+      message: 'Are you sure you want to remove this connection? This action cannot be undone.',
+      confirmText: 'Remove',
+      cancelText: 'Cancel',
+      type: 'danger',
+    });
+
+    if (!confirmed) {
       return;
     }
 
@@ -54,10 +64,20 @@ export default function ConnectionsList() {
         throw new Error('Failed to remove connection');
       }
 
+      showAlert({
+        type: 'success',
+        title: 'Connection Removed',
+        message: 'The connection has been removed successfully.',
+      });
+
       // Refresh list
       fetchConnections();
     } catch (err: any) {
-      alert(err.message);
+      showAlert({
+        type: 'error',
+        title: 'Failed to Remove Connection',
+        message: err.message || 'Unable to remove connection. Please try again.',
+      });
     }
   };
 

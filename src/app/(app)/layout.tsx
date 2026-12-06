@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageLoader } from "@/components/common/LoadingSpinner";
 import { ROUTES } from "@/constants";
+import { AlertDialogProvider } from "@/components/ui/alert-dialog-custom";
 
 export default function ProtectedLayout({
   children,
@@ -37,5 +38,9 @@ export default function ProtectedLayout({
     return <PageLoader message="Redirecting…" />;
   }
 
-  return <AppLayout>{children}</AppLayout>;
+  return (
+    <AlertDialogProvider>
+      <AppLayout>{children}</AppLayout>
+    </AlertDialogProvider>
+  );
 }
